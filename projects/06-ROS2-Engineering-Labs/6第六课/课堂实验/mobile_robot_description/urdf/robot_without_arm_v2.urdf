@@ -1,0 +1,385 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com)
+     Commit Version: 1.6.0-4-g7f85cfe  Build Version: 1.6.7995.38578
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<robot
+  name="robot_without_arm_v2">
+  <link
+    name="base_link">
+    <inertial>
+      <origin
+        xyz="-0.0980443101152114 0.00789908258179173 0.10267252277496"
+        rpy="0 0 0" />
+      <mass
+        value="0.359781157394753" />
+      <inertia
+        ixx="0.00038710866681808"
+        ixy="1.84552816913667E-06"
+        ixz="-5.71470758403466E-06"
+        iyy="0.000646914553216403"
+        iyz="-2.05609816450874E-06"
+        izz="0.000935826732280436" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://mobile_robot_description/meshes/base_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://mobile_robot_description/meshes/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link
+    name="Empty_Link1">
+    <inertial>
+      <origin
+        xyz="-2.70638363221859E-05 0 -0.000277204508081552"
+        rpy="0 0 0" />
+      <mass
+        value="0.150508526568807" />
+      <inertia
+        ixx="0.000150564226350863"
+        ixy="9.92147948799932E-22"
+        ixz="2.93270863505606E-07"
+        iyy="0.000150601726572232"
+        iyz="-9.49562598787451E-21"
+        izz="0.000117866752313857" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://mobile_robot_description/meshes/Empty_Link1.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://mobile_robot_description/meshes/Empty_Link1.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="wheel1"
+    type="revolute">
+    <origin
+      xyz="-0.075308242675208 -0.0785 0.010500000000011"
+      rpy="1.5707963267949 0 3.14159265358979" />
+    <parent
+      link="base_link" />
+    <child
+      link="Empty_Link1" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="0"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="Empty_Link2">
+    <inertial>
+      <origin
+        xyz="-2.70638363221859E-05 0 -0.000277204508081552"
+        rpy="0 0 0" />
+      <mass
+        value="0.150508526568807" />
+      <inertia
+        ixx="0.000150564226350863"
+        ixy="4.64541398856475E-22"
+        ixz="2.93270863505615E-07"
+        iyy="0.000150601726572232"
+        iyz="-1.08083197657979E-20"
+        izz="0.000117866752313857" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://mobile_robot_description/meshes/Empty_Link2.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://mobile_robot_description/meshes/Empty_Link2.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="wheel2"
+    type="revolute">
+    <origin
+      xyz="0.074691757324792 -0.0785 0.010500000000011"
+      rpy="1.5707963267949 0 3.14159265358979" />
+    <parent
+      link="base_link" />
+    <child
+      link="Empty_Link2" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="0"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="Empty_Link3">
+    <inertial>
+      <origin
+        xyz="-2.70638363221998E-05 -1.73472347597681E-18 0.000277204508081885"
+        rpy="0 0 0" />
+      <mass
+        value="0.150508526568807" />
+      <inertia
+        ixx="0.000150564226350864"
+        ixy="3.32801759466179E-22"
+        ixz="-2.93270863505624E-07"
+        iyy="0.000150601726572233"
+        iyz="-3.60319315053231E-21"
+        izz="0.000117866752313857" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://mobile_robot_description/meshes/Empty_Link3.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://mobile_robot_description/meshes/Empty_Link3.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="wheel3"
+    type="revolute">
+    <origin
+      xyz="0.074691757324792 0.0785000000000011 0.010500000000011"
+      rpy="1.5707963267949 0 3.14159265358979" />
+    <parent
+      link="base_link" />
+    <child
+      link="Empty_Link3" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="0"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="Empty_Link4">
+    <inertial>
+      <origin
+        xyz="-2.70638363221859E-05 0 0.000277204508081441"
+        rpy="0 0 0" />
+      <mass
+        value="0.150508526568807" />
+      <inertia
+        ixx="0.000150564226350864"
+        ixy="8.49549934184428E-22"
+        ixz="-2.93270863505618E-07"
+        iyy="0.000150601726572233"
+        iyz="-6.88727071362482E-21"
+        izz="0.000117866752313857" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://mobile_robot_description/meshes/Empty_Link4.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://mobile_robot_description/meshes/Empty_Link4.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="wheel4"
+    type="revolute">
+    <origin
+      xyz="-0.075308242675208 0.0785000000000011 0.010499999999967"
+      rpy="1.5707963267949 0 3.14159265358979" />
+    <parent
+      link="base_link" />
+    <child
+      link="Empty_Link4" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="0"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="tool1">
+    <inertial>
+      <origin
+        xyz="-0.00651548373620273 4.90622795723539E-08 0.00197731814708315"
+        rpy="0 0 0" />
+      <mass
+        value="0.131974354745271" />
+      <inertia
+        ixx="4.78610541084539E-05"
+        ixy="-2.64404275380556E-10"
+        ixz="-9.61991732056678E-06"
+        iyy="8.09150015397575E-05"
+        iyz="3.95981095264005E-11"
+        izz="0.00010359616778531" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://mobile_robot_description/meshes/tool1.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://mobile_robot_description/meshes/tool1.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="t1"
+    type="fixed">
+    <origin
+      xyz="-0.055308242675208 0 0.055000000000011"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="tool1" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="tool2">
+    <inertial>
+      <origin
+        xyz="0 0 0.000500000000000007"
+        rpy="0 0 0" />
+      <mass
+        value="6.27482238268997E-05" />
+      <inertia
+        ixx="2.64448865312119E-10"
+        ixy="0"
+        ixz="-5.56060664860618E-27"
+        iyy="4.20541522523448E-10"
+        iyz="-1.03673525816276E-27"
+        izz="6.74532350531085E-10" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://mobile_robot_description/meshes/tool2.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://mobile_robot_description/meshes/tool2.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="t2"
+    type="fixed">
+    <origin
+      xyz="0.038691757324792 0 0.056500000000011"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="tool2" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+</robot>
