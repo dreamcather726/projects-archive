@@ -1,0 +1,147 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="gazebo_sensors" default="false" />
+  <xacro:arg name="camera_mount_xyz" default="0.03987698 -0.01644587 -0.030" />
+  <xacro:arg name="camera_mount_rpy" default="1.57079632679 0 0.74916839321" />
+  <xacro:arg name="camera_xyz" default="0.031 -0.009 0.068" />
+  <xacro:arg name="camera_rpy" default="0 0 0" />
+  <xacro:arg name="laser_xyz" default="0 0 0.015" />
+  <xacro:arg name="laser_rpy" default="0 0 3.14159265359" />
+  <xacro:arg name="imu_xyz" default="0 0 0" />
+  <xacro:arg name="imu_rpy" default="0 0 3.14159265359" />
+
+  <joint name="depth_camera_bracket_mount_joint" type="fixed">
+    <parent link="arm_wrist_link" />
+    <child link="depth_camera_bracket_link" />
+    <origin xyz="$(arg camera_mount_xyz)" rpy="$(arg camera_mount_rpy)" />
+  </joint>
+  <link name="depth_camera_bracket_link">
+    <inertial>
+      <origin xyz="0.00476257 -0.00147929 0.02120757" rpy="0 0 1.57079632679" />
+      <mass value="0.0220510" />
+      <inertia ixx="5.0592911e-6" iyy="7.36507469e-6" izz="3.36216442e-6"
+               ixy="-1.55643765e-7" ixz="7.28785028e-7" iyz="9.80631507e-7" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 1.57079632679" />
+      <geometry><mesh filename="$(arg mesh_root)/sensors/camera_bracket.stl" scale="0.001 0.001 0.001" /></geometry>
+      <material name="camera_bracket_white"><color rgba="0.92 0.92 0.92 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 1.57079632679" />
+      <geometry><mesh filename="$(arg mesh_root)/sensors/camera_bracket.stl" scale="0.001 0.001 0.001" /></geometry>
+    </collision>
+  </link>
+
+  <joint name="depth_camera_mount_joint" type="fixed">
+    <parent link="depth_camera_bracket_link" />
+    <child link="depth_camera_link" />
+    <origin xyz="$(arg camera_xyz)" rpy="$(arg camera_rpy)" />
+  </joint>
+  <link name="depth_camera_link">
+    <inertial>
+      <origin xyz="-0.0185 0 0" rpy="0 0 0" />
+      <mass value="0.095" />
+      <inertia ixx="2.22624583e-4" iyy="2.05358333e-5" izz="2.23764583e-4" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual name="depth_camera_housing">
+      <origin xyz="-0.0185 0 0" rpy="0 0 0" />
+      <geometry><box size="0.037 0.129 0.035" /></geometry>
+      <material name="depth_camera_housing_black"><color rgba="0.12 0.12 0.14 1" /></material>
+    </visual>
+    <visual name="depth_camera_left_cap">
+      <origin xyz="-0.0185 0.0645 0" rpy="0 1.57079632679 0" />
+      <geometry><cylinder radius="0.0175" length="0.037" /></geometry>
+      <material name="depth_camera_housing_black" />
+    </visual>
+    <visual name="depth_camera_right_cap">
+      <origin xyz="-0.0185 -0.0645 0" rpy="0 1.57079632679 0" />
+      <geometry><cylinder radius="0.0175" length="0.037" /></geometry>
+      <material name="depth_camera_housing_black" />
+    </visual>
+    <visual name="depth_camera_lens">
+      <origin xyz="0.0005 0 0" rpy="0 1.57079632679 0" />
+      <geometry><cylinder radius="0.006" length="0.001" /></geometry>
+      <material name="depth_camera_lens_glass"><color rgba="0.10 0.23 0.32 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="-0.0185 0 0" rpy="0 0 0" />
+      <geometry><box size="0.037 0.164 0.035" /></geometry>
+    </collision>
+  </link>
+  <joint name="depth_camera_optical_frame_joint" type="fixed">
+    <parent link="depth_camera_link" />
+    <child link="depth_camera_optical_frame" />
+    <origin xyz="0 0 0" rpy="-1.57079632679 0 -1.57079632679" />
+  </joint>
+  <link name="depth_camera_optical_frame" />
+
+  <joint name="lidar_scan_frame_joint" type="fixed">
+    <parent link="lidar_housing_link" />
+    <child link="laser_frame" />
+    <origin xyz="$(arg laser_xyz)" rpy="$(arg laser_rpy)" />
+  </joint>
+  <link name="laser_frame" />
+
+  <joint name="imu_frame_joint" type="fixed">
+    <parent link="imu_mount_link" />
+    <child link="imu_link" />
+    <origin xyz="$(arg imu_xyz)" rpy="$(arg imu_rpy)" />
+  </joint>
+  <link name="imu_link" />
+
+  <gazebo reference="depth_camera_bracket_mount_joint"><preserveFixedJoint>true</preserveFixedJoint></gazebo>
+  <gazebo reference="depth_camera_mount_joint"><preserveFixedJoint>true</preserveFixedJoint></gazebo>
+
+  <xacro:if value="$(arg gazebo_sensors)">
+    <gazebo reference="depth_camera_link">
+      <sensor name="wrist_depth_camera" type="depth">
+        <always_on>true</always_on>
+        <update_rate>15</update_rate>
+        <camera>
+          <horizontal_fov>1.0471975512</horizontal_fov>
+          <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+          <clip><near>0.08</near><far>6.0</far></clip>
+        </camera>
+        <plugin name="depth_camera_bridge" filename="libgazebo_ros_camera.so">
+          <ros><namespace>/</namespace></ros>
+          <camera_name>camera</camera_name>
+          <frame_name>depth_camera_optical_frame</frame_name>
+        </plugin>
+      </sensor>
+    </gazebo>
+
+    <gazebo reference="laser_frame">
+      <sensor name="chassis_laser" type="ray">
+        <always_on>true</always_on>
+        <update_rate>10</update_rate>
+        <ray>
+          <scan>
+            <horizontal>
+              <samples>360</samples><resolution>1</resolution>
+              <min_angle>-3.14159265359</min_angle><max_angle>3.14159265359</max_angle>
+            </horizontal>
+          </scan>
+          <range><min>0.07</min><max>8.0</max><resolution>0.01</resolution></range>
+        </ray>
+        <plugin name="lidar_scan_bridge" filename="libgazebo_ros_ray_sensor.so">
+          <ros><remapping>~/out:=/scan</remapping></ros>
+          <output_type>sensor_msgs/LaserScan</output_type>
+          <frame_name>laser_frame</frame_name>
+        </plugin>
+      </sensor>
+    </gazebo>
+
+    <gazebo reference="imu_link">
+      <sensor name="mpu6050_imu" type="imu">
+        <always_on>true</always_on>
+        <update_rate>100</update_rate>
+        <plugin name="mpu6050_imu_bridge" filename="libgazebo_ros_imu_sensor.so">
+          <ros><remapping>~/out:=/imu/data</remapping></ros>
+          <frame_name>imu_link</frame_name>
+          <initial_orientation_as_reference>false</initial_orientation_as_reference>
+        </plugin>
+      </sensor>
+    </gazebo>
+  </xacro:if>
+</robot>

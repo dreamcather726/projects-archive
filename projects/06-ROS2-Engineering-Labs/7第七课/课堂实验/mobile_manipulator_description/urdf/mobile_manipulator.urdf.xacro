@@ -1,0 +1,544 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="mobile_manipulator">
+  <xacro:arg name="mount_xyz" default="-0.10957 0.01975 0.19256" />
+  <xacro:arg name="mount_rpy" default="1.57079632679 0 3.14159265359" />
+  <xacro:arg name="mesh_root" default="package://mobile_manipulator_description/meshes" />
+  <xacro:arg name="gazebo_static" default="false" />
+  <xacro:arg name="dynamic_sim" default="false" />
+  <xacro:include filename="sensors.xacro" />
+
+  <xacro:property name="dynamic" value="${'$(arg dynamic_sim)' == 'true'}" />
+
+  <xacro:macro name="wheel_motion" params="axis_direction">
+    <axis xyz="0 0 ${-1 if dynamic else axis_direction}" />
+    <xacro:if value="${dynamic}">
+      <limit effort="3" velocity="12" />
+    </xacro:if>
+    <xacro:unless value="${dynamic}">
+      <limit lower="0" upper="0" effort="0" velocity="0" />
+    </xacro:unless>
+  </xacro:macro>
+
+  <xacro:macro name="wheel_collision" params="mesh tread_z">
+    <collision>
+      <xacro:if value="${dynamic}">
+        <origin xyz="0 0 ${tread_z}" rpy="0 0 0" />
+        <geometry><cylinder radius="0.040" length="0.029" /></geometry>
+      </xacro:if>
+      <xacro:unless value="${dynamic}">
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="$(arg mesh_root)/chassis/${mesh}.STL" />
+        </geometry>
+      </xacro:unless>
+    </collision>
+  </xacro:macro>
+
+  <xacro:macro name="wheel_contact" params="link">
+    <gazebo reference="${link}">
+      <!-- The cylinder's local Z is the axle. Lower lateral friction lets four wheels skid when turning. -->
+      <fdir1>0 0 1</fdir1>
+      <mu1>0.12</mu1>
+      <mu2>0.9</mu2>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:macro name="arm_mesh" params="part xyz rpy">
+    <visual>
+      <origin xyz="${xyz}" rpy="${rpy}" />
+      <geometry>
+        <mesh filename="$(arg mesh_root)/arm/${part}.dae" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="${xyz}" rpy="${rpy}" />
+      <geometry>
+        <mesh filename="$(arg mesh_root)/arm/${part}.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </xacro:macro>
+
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.00330604075 0.000270035484 0.0595930638" rpy="0 0 0" />
+      <mass value="0.138515745" />
+      <inertia ixx="0.000524318705" ixy="2.07263971e-7" ixz="2.45242919e-5" iyy="0.000808466158" iyz="4.07393817e-6" izz="0.00090082034" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="$(arg mesh_root)/chassis/base_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="$(arg mesh_root)/chassis/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="front_left_wheel_link">
+    <inertial>
+      <origin xyz="-2.70638363221859E-05 0 -0.000277204508081552" rpy="0 0 0" />
+      <mass value="0.150508526568807" />
+      <inertia ixx="0.000150564226350863" ixy="9.92147948799932E-22" ixz="2.93270863505606E-07" iyy="0.000150601726572232" iyz="-9.49562598787451E-21" izz="0.000117866752313857" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="$(arg mesh_root)/chassis/Empty_Link1.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <xacro:wheel_collision mesh="Empty_Link1" tread_z="-0.0115" />
+  </link>
+
+  <joint name="front_left_wheel_joint" type="${'continuous' if dynamic else 'revolute'}">
+    <origin xyz="-0.075308242675208 -0.0785 0.010500000000011" rpy="1.5707963267949 0 3.14159265358979" />
+    <parent link="base_link" />
+    <child link="front_left_wheel_link" />
+    <xacro:wheel_motion axis_direction="1" />
+  </joint>
+
+  <link name="rear_left_wheel_link">
+    <inertial>
+      <origin xyz="-2.70638363221859E-05 0 -0.000277204508081552" rpy="0 0 0" />
+      <mass value="0.150508526568807" />
+      <inertia ixx="0.000150564226350863" ixy="4.64541398856475E-22" ixz="2.93270863505615E-07" iyy="0.000150601726572232" iyz="-1.08083197657979E-20" izz="0.000117866752313857" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="$(arg mesh_root)/chassis/Empty_Link2.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <xacro:wheel_collision mesh="Empty_Link2" tread_z="-0.0115" />
+  </link>
+
+  <joint name="rear_left_wheel_joint" type="${'continuous' if dynamic else 'revolute'}">
+    <origin xyz="0.074691757324792 -0.0785 0.010500000000011" rpy="1.5707963267949 0 3.14159265358979" />
+    <parent link="base_link" />
+    <child link="rear_left_wheel_link" />
+    <xacro:wheel_motion axis_direction="1" />
+  </joint>
+
+  <link name="rear_right_wheel_link">
+    <inertial>
+      <origin xyz="-2.70638363221998E-05 -1.73472347597681E-18 0.000277204508081885" rpy="0 0 0" />
+      <mass value="0.150508526568807" />
+      <inertia ixx="0.000150564226350864" ixy="3.32801759466179E-22" ixz="-2.93270863505624E-07" iyy="0.000150601726572233" iyz="-3.60319315053231E-21" izz="0.000117866752313857" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="$(arg mesh_root)/chassis/Empty_Link3.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <xacro:wheel_collision mesh="Empty_Link3" tread_z="0.0115" />
+  </link>
+
+  <joint name="rear_right_wheel_joint" type="${'continuous' if dynamic else 'revolute'}">
+    <origin xyz="0.074691757324792 0.0785000000000011 0.010500000000011" rpy="1.5707963267949 0 3.14159265358979" />
+    <parent link="base_link" />
+    <child link="rear_right_wheel_link" />
+    <xacro:wheel_motion axis_direction="-1" />
+  </joint>
+
+  <link name="front_right_wheel_link">
+    <inertial>
+      <origin xyz="-2.70638363221859E-05 0 0.000277204508081441" rpy="0 0 0" />
+      <mass value="0.150508526568807" />
+      <inertia ixx="0.000150564226350864" ixy="8.49549934184428E-22" ixz="-2.93270863505618E-07" iyy="0.000150601726572233" iyz="-6.88727071362482E-21" izz="0.000117866752313857" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="$(arg mesh_root)/chassis/Empty_Link4.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <xacro:wheel_collision mesh="Empty_Link4" tread_z="0.0115" />
+  </link>
+
+  <joint name="front_right_wheel_joint" type="${'continuous' if dynamic else 'revolute'}">
+    <origin xyz="-0.075308242675208 0.0785000000000011 0.010499999999967" rpy="1.5707963267949 0 3.14159265358979" />
+    <parent link="base_link" />
+    <child link="front_right_wheel_link" />
+    <xacro:wheel_motion axis_direction="-1" />
+  </joint>
+
+  <link name="lidar_housing_link">
+    <inertial>
+      <origin xyz="-0.00651548373620273 4.90622795723539E-08 0.00197731814708315" rpy="0 0 0" />
+      <mass value="0.131974354745271" />
+      <inertia ixx="4.78610541084539E-05" ixy="-2.64404275380556E-10" ixz="-9.61991732056678E-06" iyy="8.09150015397575E-05" iyz="3.95981095264005E-11" izz="0.00010359616778531" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="$(arg mesh_root)/chassis/tool1.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="$(arg mesh_root)/chassis/tool1.STL" />
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="lidar_mount_joint" type="fixed">
+    <origin xyz="-0.055308242675208 0 0.055000000000011" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="lidar_housing_link" />
+  </joint>
+
+  <link name="imu_mount_link">
+    <inertial>
+      <origin xyz="0 0 0.000500000000000007" rpy="0 0 0" />
+      <mass value="6.27482238268997E-05" />
+      <inertia ixx="2.64448865312119E-10" ixy="0" ixz="-5.56060664860618E-27" iyy="4.20541522523448E-10" iyz="-1.03673525816276E-27" izz="6.74532350531085E-10" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="$(arg mesh_root)/chassis/tool2.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="$(arg mesh_root)/chassis/tool2.STL" />
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="imu_mount_joint" type="fixed">
+    <origin xyz="0.038691757324792 0 0.056500000000011" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="imu_mount_link" />
+  </joint>
+
+  <joint name="arm_base_mount_joint" type="fixed">
+    <origin xyz="$(arg mount_xyz)" rpy="$(arg mount_rpy)" />
+    <parent link="base_link" />
+    <child link="arm_base_link" />
+  </joint>
+
+  <link name="arm_base_link">
+    <inertial>
+      <origin xyz="-0.023682275 -0.05447334 -0.019525126" rpy="0 0 0" />
+      <mass value="0.05193911" />
+      <inertia ixx="3.74286e-05" iyy="3.4410577e-05" izz="3.1994439e-05" ixy="-8.4799625e-06" ixz="-1.5754435e-07" iyz="-5.0175218e-07" />
+    </inertial>
+    <xacro:arm_mesh part="part_080_solid_080" xyz="-0.071885956 -0.17066789 -1.0817502" rpy="0 0 0" />
+    <xacro:arm_mesh part="part_079_solid_079" xyz="-0.071885956 -0.17066789 -1.0817502" rpy="0 0 0" />
+    <xacro:arm_mesh part="part_081_solid_081" xyz="-0.071885956 -0.17066789 -1.0817502" rpy="0 0 0" />
+    <xacro:arm_mesh part="part_103_solid_103" xyz="-0.071885956 -0.17066789 -1.0817502" rpy="0 0 0" />
+    <xacro:arm_mesh part="part_048_solid_048" xyz="-0.071885956 -0.17066789 -1.0817502" rpy="0 0 0" />
+    <xacro:arm_mesh part="part_047_solid_047" xyz="-0.071885956 -0.17066789 -1.0817502" rpy="0 0 0" />
+    <xacro:arm_mesh part="part_106_solid_106" xyz="-0.071885956 -0.17066789 -1.0817502" rpy="0 0 0" />
+    <xacro:arm_mesh part="part_049_solid_049" xyz="-0.071885956 -0.17066789 -1.0817502" rpy="0 0 0" />
+    <xacro:arm_mesh part="part_052_solid_052" xyz="-0.071885956 -0.17066789 -1.0817502" rpy="0 0 0" />
+    <xacro:arm_mesh part="part_051_solid_051" xyz="-0.071885956 -0.17066789 -1.0817502" rpy="0 0 0" />
+    <xacro:arm_mesh part="part_053_solid_053" xyz="-0.071885956 -0.17066789 -1.0817502" rpy="0 0 0" />
+    <xacro:arm_mesh part="part_050_solid_050" xyz="-0.071885956 -0.17066789 -1.0817502" rpy="0 0 0" />
+  </link>
+
+  <link name="arm_turret_link">
+    <inertial>
+      <origin xyz="0.015092997 -0.0010220097 0.057341377" rpy="0 0 0" />
+      <mass value="0.040239502" />
+      <inertia ixx="2.6310789e-05" iyy="3.2096139e-05" izz="1.9084573e-05" ixy="-4.7862348e-08" ixz="6.1097384e-06" iyz="1.1850923e-07" />
+    </inertial>
+    <xacro:arm_mesh part="part_104_solid_104" xyz="-0.061386135 1.0719623 -0.10120819" rpy="1.5707963 0 0" />
+    <xacro:arm_mesh part="part_107_solid_107" xyz="-0.061386135 1.0719623 -0.10120819" rpy="1.5707963 0 0" />
+    <xacro:arm_mesh part="part_110_solid_110" xyz="-0.061386135 1.0719623 -0.10120819" rpy="1.5707963 0 0" />
+    <xacro:arm_mesh part="part_075_solid_075" xyz="-0.061386135 1.0719623 -0.10120819" rpy="1.5707963 0 0" />
+    <xacro:arm_mesh part="part_076_solid_076" xyz="-0.061386135 1.0719623 -0.10120819" rpy="1.5707963 0 0" />
+    <xacro:arm_mesh part="part_077_solid_077" xyz="-0.061386135 1.0719623 -0.10120819" rpy="1.5707963 0 0" />
+  </link>
+
+  <link name="arm_upper_arm_link">
+    <inertial>
+      <origin xyz="0.051975186 0.001606263 0.029655949" rpy="0 0 0" />
+      <mass value="0.021255198" />
+      <inertia ixx="1.3521372e-05" iyy="3.30814e-05" izz="2.1761508e-05" ixy="-6.0506929e-07" ixz="9.2467328e-14" iyz="-1.0086968e-14" />
+    </inertial>
+    <xacro:arm_mesh part="part_111_solid_111" xyz="-0.061885956 0.17066762 1.0988623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_112_solid_112" xyz="-0.061885956 0.17066762 1.0988623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_117_solid_117" xyz="-0.061885956 0.17066762 1.0988623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_116_solid_116" xyz="-0.061885956 0.17066762 1.0988623" rpy="-3.1415927 0 0" />
+  </link>
+
+  <link name="arm_forearm_link">
+    <inertial>
+      <origin xyz="0.0039566493 0.024675227 0.026276158" rpy="0 0 0" />
+      <mass value="0.04348182" />
+      <inertia ixx="4.5205156e-05" iyy="1.7166774e-05" izz="3.7214457e-05" ixy="-7.8846382e-06" ixz="-7.2312589e-07" iyz="-1.6157308e-06" />
+    </inertial>
+    <xacro:arm_mesh part="part_069_solid_069" xyz="-0.16583633 0.16745509 1.0988623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_068_solid_068" xyz="-0.16583633 0.16745509 1.0988623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_108_solid_108" xyz="-0.16583633 0.16745509 1.0988623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_070_solid_070" xyz="-0.16583633 0.16745509 1.0988623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_073_solid_073" xyz="-0.16583633 0.16745509 1.0988623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_074_solid_074" xyz="-0.16583633 0.16745509 1.0988623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_072_solid_072" xyz="-0.16583633 0.16745509 1.0988623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_071_solid_071" xyz="-0.16583633 0.16745509 1.0988623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_105_solid_105" xyz="-0.16583633 0.16745509 1.0988623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_119_solid_119" xyz="-0.16583633 0.16745509 1.0988623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_115_solid_115" xyz="-0.16583633 0.16745509 1.0988623" rpy="-3.1415927 0 0" />
+  </link>
+
+  <xacro:macro name="arm_gripper_mesh" params="part pivot">
+    <xacro:arm_mesh part="${part}" xyz="${-0.18779422 - pivot[0]} ${0.076052869 - pivot[1]} ${1.0533623 - pivot[2]}" rpy="-3.1415927 0 0" />
+  </xacro:macro>
+
+  <xacro:macro name="arm_gripper_joint" params="name parent child parent_pivot pivot axis lower upper mimic_multiplier:=0">
+    <joint name="${name}" type="revolute">
+      <origin xyz="${pivot[0] - parent_pivot[0]} ${pivot[1] - parent_pivot[1]} ${pivot[2] - parent_pivot[2]}" rpy="0 0 0" />
+      <parent link="${parent}" />
+      <child link="${child}" />
+      <axis xyz="${axis}" />
+      <limit lower="${lower}" upper="${upper}" effort="1" velocity="1" />
+      <xacro:if value="${mimic_multiplier != 0}">
+        <mimic joint="gripper_open_joint" multiplier="${mimic_multiplier}" />
+      </xacro:if>
+    </joint>
+  </xacro:macro>
+
+  <xacro:property name="gripper_rotate_axis" value="0.73225547 0.68103005 -0.00000007" />
+  <xacro:property name="gripper_open_axis" value="-0.67643819 0.72731821 -0.11592931" />
+  <xacro:property name="gripper_wrist_pivot" value="${[0.05277255, 0.00947773, -0.02019171]}" />
+  <xacro:property name="gripper_upper_pivot" value="${[0.07467499, 0.02483949, -0.03436207]}" />
+  <xacro:property name="gripper_lower_pivot" value="${[0.07292766, 0.02671824, -0.00647141]}" />
+  <xacro:property name="gripper_upper_tip_pivot" value="${[0.09717347, 0.04398005, -0.03964658]}" />
+  <xacro:property name="gripper_lower_tip_pivot" value="${[0.09483578, 0.04720178, -0.00579380]}" />
+  <xacro:property name="gripper_upper_rod_pivot" value="${[0.08779892, 0.04009568, -0.02656850]}" />
+  <xacro:property name="gripper_lower_rod_pivot" value="${[0.08700941, 0.04094458, -0.01663589]}" />
+
+  <link name="arm_wrist_link">
+    <inertial>
+      <origin xyz="0.02040702 -0.00083179 -0.02556922" rpy="0 0 0" />
+      <mass value="0.05986260724" />
+      <inertia ixx="2.16597829e-05" iyy="2.93035264e-05" izz="2.56270653e-05" ixy="2.87248211e-07" ixz="3.3492581e-06" iyz="-1.82294503e-06" />
+    </inertial>
+    <xacro:arm_mesh part="part_084_solid_084" xyz="-0.18779422 0.076052869 1.0533623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_109_solid_109" xyz="-0.18779422 0.076052869 1.0533623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_087_solid_087" xyz="-0.18779422 0.076052869 1.0533623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_088_solid_088" xyz="-0.18779422 0.076052869 1.0533623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_113_solid_113" xyz="-0.18779422 0.076052869 1.0533623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_054_solid_054" xyz="-0.18779422 0.076052869 1.0533623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_055_solid_055" xyz="-0.18779422 0.076052869 1.0533623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_056_solid_056" xyz="-0.18779422 0.076052869 1.0533623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_059_solid_059" xyz="-0.18779422 0.076052869 1.0533623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_058_solid_058" xyz="-0.18779422 0.076052869 1.0533623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_060_solid_060" xyz="-0.18779422 0.076052869 1.0533623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_057_solid_057" xyz="-0.18779422 0.076052869 1.0533623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_083_solid_083" xyz="-0.18779422 0.076052869 1.0533623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_082_solid_082" xyz="-0.18779422 0.076052869 1.0533623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_085_solid_085" xyz="-0.18779422 0.076052869 1.0533623" rpy="-3.1415927 0 0" />
+    <xacro:arm_mesh part="part_086_solid_086" xyz="-0.18779422 0.076052869 1.0533623" rpy="-3.1415927 0 0" />
+  </link>
+
+  <link name="gripper_base_link">
+    <inertial>
+      <origin xyz="0.00945404 0.02667766 -0.02130346" rpy="0 0 0" />
+      <mass value="0.03225128413" />
+      <inertia ixx="1.44432521e-05" iyy="1.29982721e-05" izz="9.56720099e-06" ixy="1.85095717e-06" ixz="-7.58802079e-07" iyz="2.2840818e-06" />
+    </inertial>
+    <xacro:arm_gripper_mesh part="part_001_solid_001" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_007_solid_007" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_008_solid_008" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_009_solid_009" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_010_solid_010" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_011_solid_011" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_012_solid_012" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_017_solid_017" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_018_solid_018" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_019_solid_019" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_030_solid_030" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_031_solid_031" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_032_solid_032" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_033_solid_033" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_034_solid_034" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_035_solid_035" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_036_solid_036" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_037_solid_037" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_038_solid_038" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_039_solid_039" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_040_solid_040" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_061_solid_061" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_062_solid_062" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_063_solid_063" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_064_solid_064" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_065_solid_065" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_066_solid_066" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_067_solid_067" pivot="${gripper_wrist_pivot}" />
+    <xacro:arm_gripper_mesh part="part_118_solid_118" pivot="${gripper_wrist_pivot}" />
+  </link>
+
+  <link name="gripper_upper_gear_link">
+    <inertial>
+      <origin xyz="0.00718897 0.00223284 -0.00044027" rpy="0 0 0" />
+      <mass value="0.003383413258" />
+      <inertia ixx="3.76892016e-07" iyy="4.25109623e-07" izz="5.54333414e-07" ixy="-2.6168765e-07" ixz="7.6103623e-08" iyz="5.62414251e-08" />
+    </inertial>
+    <xacro:arm_gripper_mesh part="part_002_solid_002" pivot="${gripper_upper_pivot}" />
+    <xacro:arm_gripper_mesh part="part_027_solid_027" pivot="${gripper_upper_pivot}" />
+    <xacro:arm_gripper_mesh part="part_041_solid_041" pivot="${gripper_upper_pivot}" />
+    <xacro:arm_gripper_mesh part="part_114_solid_114" pivot="${gripper_upper_pivot}" />
+  </link>
+
+  <link name="gripper_lower_gear_link">
+    <inertial>
+      <origin xyz="0.00768985 0.00312833 0.00004161" rpy="0 0 0" />
+      <mass value="0.002976729516" />
+      <inertia ixx="3.5712922e-07" iyy="3.56563288e-07" izz="5.35866181e-07" ixy="-2.54376316e-07" ixz="-1.05887716e-08" iyz="-2.31841287e-08" />
+    </inertial>
+    <xacro:arm_gripper_mesh part="part_020_solid_020" pivot="${gripper_lower_pivot}" />
+    <xacro:arm_gripper_mesh part="part_021_solid_021" pivot="${gripper_lower_pivot}" />
+    <xacro:arm_gripper_mesh part="part_022_solid_022" pivot="${gripper_lower_pivot}" />
+    <xacro:arm_gripper_mesh part="part_044_solid_044" pivot="${gripper_lower_pivot}" />
+  </link>
+
+  <link name="gripper_upper_finger_link">
+    <inertial>
+      <origin xyz="0.01526396 0.01704979 0.00647399" rpy="0 0 0" />
+      <mass value="0.00373223691" />
+      <inertia ixx="5.89178001e-07" iyy="6.08166736e-07" izz="1.05556137e-06" ixy="-5.05740839e-07" ixz="-1.38861691e-07" iyz="-1.39165481e-07" />
+    </inertial>
+    <xacro:arm_gripper_mesh part="part_015_solid_015" pivot="${gripper_upper_tip_pivot}" />
+    <xacro:arm_gripper_mesh part="part_016_solid_016" pivot="${gripper_upper_tip_pivot}" />
+    <xacro:arm_gripper_mesh part="part_025_solid_025" pivot="${gripper_upper_tip_pivot}" />
+    <xacro:arm_gripper_mesh part="part_026_solid_026" pivot="${gripper_upper_tip_pivot}" />
+    <xacro:arm_gripper_mesh part="part_042_solid_042" pivot="${gripper_upper_tip_pivot}" />
+    <xacro:arm_gripper_mesh part="part_046_solid_046" pivot="${gripper_upper_tip_pivot}" />
+  </link>
+
+  <link name="gripper_lower_finger_link">
+    <inertial>
+      <origin xyz="0.01625109 0.01579791 -0.00720725" rpy="0 0 0" />
+      <mass value="0.003732230084" />
+      <inertia ixx="5.46567659e-07" iyy="6.59514094e-07" izz="1.04732085e-06" ixy="-4.98630063e-07" ixz="1.61024925e-07" iyz="1.43064378e-07" />
+    </inertial>
+    <xacro:arm_gripper_mesh part="part_013_solid_013" pivot="${gripper_lower_tip_pivot}" />
+    <xacro:arm_gripper_mesh part="part_014_solid_014" pivot="${gripper_lower_tip_pivot}" />
+    <xacro:arm_gripper_mesh part="part_023_solid_023" pivot="${gripper_lower_tip_pivot}" />
+    <xacro:arm_gripper_mesh part="part_024_solid_024" pivot="${gripper_lower_tip_pivot}" />
+    <xacro:arm_gripper_mesh part="part_043_solid_043" pivot="${gripper_lower_tip_pivot}" />
+    <xacro:arm_gripper_mesh part="part_045_solid_045" pivot="${gripper_lower_tip_pivot}" />
+  </link>
+
+  <link name="gripper_upper_coupler_link">
+    <inertial>
+      <origin xyz="0.00984325 0.00762930 -0.00178700" rpy="0 0 0" />
+      <mass value="0.001129374923" />
+      <inertia ixx="9.00111008e-08" iyy="1.02393963e-07" izz="1.80348985e-07" ixy="-6.44871281e-08" ixz="1.5477553e-08" iyz="1.77899415e-08" />
+    </inertial>
+    <xacro:arm_gripper_mesh part="part_005_solid_005" pivot="${gripper_upper_rod_pivot}" />
+    <xacro:arm_gripper_mesh part="part_006_solid_006" pivot="${gripper_upper_rod_pivot}" />
+    <xacro:arm_gripper_mesh part="part_028_solid_028" pivot="${gripper_upper_rod_pivot}" />
+  </link>
+
+  <link name="gripper_lower_coupler_link">
+    <inertial>
+      <origin xyz="0.00974038 0.00793155 0.00070995" rpy="0 0 0" />
+      <mass value="0.001129364413" />
+      <inertia ixx="9.18734194e-08" iyy="9.72827678e-08" izz="1.83595308e-07" ixy="-6.63542586e-08" ixz="-7.19679856e-09" iyz="-3.11897281e-09" />
+    </inertial>
+    <xacro:arm_gripper_mesh part="part_003_solid_003" pivot="${gripper_lower_rod_pivot}" />
+    <xacro:arm_gripper_mesh part="part_004_solid_004" pivot="${gripper_lower_rod_pivot}" />
+    <xacro:arm_gripper_mesh part="part_029_solid_029" pivot="${gripper_lower_rod_pivot}" />
+  </link>
+
+  <joint name="arm_base_yaw_joint" type="revolute">
+    <origin xyz="-0.010499821 -0.069459707 -0.0097878657" rpy="-1.5707963 0 0" />
+    <parent link="arm_base_link" />
+    <child link="arm_turret_link" />
+    <axis xyz="0 0 1" />
+    <dynamics damping="0" friction="0" />
+    <limit lower="${-0.12 if dynamic else -1.57}" upper="${0.07 if dynamic else 1.57}" effort="10" velocity="${0.5 if dynamic else 5}" />
+  </joint>
+
+  <joint name="arm_shoulder_pitch_joint" type="revolute">
+    <origin xyz="0.00049982096 -0.0269 0.069459433" rpy="-1.5707963 0 0" />
+    <parent link="arm_turret_link" />
+    <child link="arm_upper_arm_link" />
+    <axis xyz="0 0 1" />
+    <dynamics damping="0" friction="0" />
+    <limit lower="${-0.12 if dynamic else -1.57}" upper="${0.035 if dynamic else 1.57}" effort="10" velocity="${0.5 if dynamic else 5}" />
+  </joint>
+
+  <joint name="arm_elbow_pitch_joint" type="revolute">
+    <origin xyz="0.10395037 0.0032125245 0" rpy="0 0 0" />
+    <parent link="arm_upper_arm_link" />
+    <child link="arm_forearm_link" />
+    <axis xyz="0 0 1" />
+    <dynamics damping="0" friction="0" />
+    <limit lower="${-0.12 if dynamic else -1.57}" upper="${0.05 if dynamic else 1.57}" effort="10" velocity="${0.5 if dynamic else 5}" />
+  </joint>
+
+  <joint name="arm_wrist_pitch_joint" type="revolute">
+    <origin xyz="0.021957898 0.091402225 0.0455" rpy="0 0 0" />
+    <parent link="arm_forearm_link" />
+    <child link="arm_wrist_link" />
+    <axis xyz="0 0 1" />
+    <dynamics damping="0" friction="0" />
+    <limit lower="${-0.12 if dynamic else -1.57}" upper="${0.05 if dynamic else 1.57}" effort="10" velocity="${0.5 if dynamic else 5}" />
+  </joint>
+
+  <xacro:arm_gripper_joint name="gripper_roll_joint" parent="arm_wrist_link" child="gripper_base_link"
+    parent_pivot="${[0, 0, 0]}" pivot="${gripper_wrist_pivot}" axis="${gripper_rotate_axis}" lower="-1.57" upper="1.57" />
+  <xacro:arm_gripper_joint name="gripper_open_joint" parent="gripper_base_link" child="gripper_upper_gear_link"
+    parent_pivot="${gripper_wrist_pivot}" pivot="${gripper_upper_pivot}" axis="${gripper_open_axis}" lower="0" upper="0.40" />
+  <xacro:arm_gripper_joint name="gripper_lower_gear_joint" parent="gripper_base_link" child="gripper_lower_gear_link"
+    parent_pivot="${gripper_wrist_pivot}" pivot="${gripper_lower_pivot}" axis="${gripper_open_axis}" lower="-0.5" upper="0.5" mimic_multiplier="-1.0" />
+  <xacro:arm_gripper_joint name="gripper_upper_finger_joint" parent="gripper_upper_gear_link" child="gripper_upper_finger_link"
+    parent_pivot="${gripper_upper_pivot}" pivot="${gripper_upper_tip_pivot}" axis="${gripper_open_axis}" lower="-0.5" upper="0.5" mimic_multiplier="-0.949" />
+  <xacro:arm_gripper_joint name="gripper_lower_finger_joint" parent="gripper_lower_gear_link" child="gripper_lower_finger_link"
+    parent_pivot="${gripper_lower_pivot}" pivot="${gripper_lower_tip_pivot}" axis="${gripper_open_axis}" lower="-0.5" upper="0.5" mimic_multiplier="1.049" />
+  <xacro:arm_gripper_joint name="gripper_upper_coupler_joint" parent="gripper_base_link" child="gripper_upper_coupler_link"
+    parent_pivot="${gripper_wrist_pivot}" pivot="${gripper_upper_rod_pivot}" axis="${gripper_open_axis}" lower="-0.5" upper="0.5" mimic_multiplier="1.028" />
+  <xacro:arm_gripper_joint name="gripper_lower_coupler_joint" parent="gripper_base_link" child="gripper_lower_coupler_link"
+    parent_pivot="${gripper_wrist_pivot}" pivot="${gripper_lower_rod_pivot}" axis="${gripper_open_axis}" lower="-0.5" upper="0.5" mimic_multiplier="-0.970" />
+
+  <xacro:if value="$(arg gazebo_static)">
+    <gazebo>
+      <static>true</static>
+    </gazebo>
+  </xacro:if>
+
+  <xacro:if value="${dynamic}">
+    <xacro:wheel_contact link="front_left_wheel_link" />
+    <xacro:wheel_contact link="rear_left_wheel_link" />
+    <xacro:wheel_contact link="rear_right_wheel_link" />
+    <xacro:wheel_contact link="front_right_wheel_link" />
+    <link name="base_drive_link" />
+    <joint name="base_drive_frame_joint" type="fixed">
+      <parent link="base_drive_link" />
+      <child link="base_link" />
+      <origin xyz="0 0 0" rpy="0 0 3.14159265359" />
+    </joint>
+  </xacro:if>
+</robot>

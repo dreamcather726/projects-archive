@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<robot name="mobile_manipulator" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="$(find mobile_manipulator_description)/urdf/mobile_manipulator.urdf.xacro" />
+
+  <xacro:macro name="sim_joint" params="name interface mimic_multiplier:=0">
+    <joint name="${name}">
+      <xacro:if value="${mimic_multiplier != 0}">
+        <param name="mimic">gripper_open_joint</param>
+        <param name="multiplier">${mimic_multiplier}</param>
+      </xacro:if>
+      <xacro:unless value="${mimic_multiplier != 0}">
+        <command_interface name="${interface}" />
+      </xacro:unless>
+      <state_interface name="position"><param name="initial_value">0.0</param></state_interface>
+      <state_interface name="velocity" />
+    </joint>
+  </xacro:macro>
+
+  <ros2_control name="MobileManipulatorGazebo" type="system">
+    <hardware>
+      <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+    </hardware>
+    <xacro:sim_joint name="front_left_wheel_joint" interface="velocity" />
+    <xacro:sim_joint name="rear_left_wheel_joint" interface="velocity" />
+    <xacro:sim_joint name="front_right_wheel_joint" interface="velocity" />
+    <xacro:sim_joint name="rear_right_wheel_joint" interface="velocity" />
+    <xacro:sim_joint name="arm_base_yaw_joint" interface="position" />
+    <xacro:sim_joint name="arm_shoulder_pitch_joint" interface="position" />
+    <xacro:sim_joint name="arm_elbow_pitch_joint" interface="position" />
+    <xacro:sim_joint name="arm_wrist_pitch_joint" interface="position" />
+    <xacro:sim_joint name="gripper_roll_joint" interface="position" />
+    <xacro:sim_joint name="gripper_open_joint" interface="position" />
+    <xacro:sim_joint name="gripper_lower_gear_joint" interface="position" mimic_multiplier="-1.0" />
+    <xacro:sim_joint name="gripper_upper_finger_joint" interface="position" mimic_multiplier="-0.949" />
+    <xacro:sim_joint name="gripper_lower_finger_joint" interface="position" mimic_multiplier="1.049" />
+    <xacro:sim_joint name="gripper_upper_coupler_joint" interface="position" mimic_multiplier="1.028" />
+    <xacro:sim_joint name="gripper_lower_coupler_joint" interface="position" mimic_multiplier="-0.970" />
+  </ros2_control>
+
+  <gazebo>
+    <plugin name="mobile_manipulator_control" filename="libgazebo_ros2_control.so">
+      <robot_param_node>mobile_manipulator_sim_state_publisher</robot_param_node>
+      <parameters>$(find mobile_manipulator_sim)/config/controllers.yaml</parameters>
+      <hold_joints>true</hold_joints>
+      <ros>
+        <remapping>/base_controller/cmd_vel_unstamped:=/cmd_vel</remapping>
+        <remapping>/base_controller/odom:=/odom</remapping>
+      </ros>
+    </plugin>
+  </gazebo>
+</robot>

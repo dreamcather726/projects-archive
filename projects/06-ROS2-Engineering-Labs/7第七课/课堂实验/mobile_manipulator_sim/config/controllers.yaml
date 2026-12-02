@@ -1,0 +1,51 @@
+controller_manager:
+  ros__parameters:
+    use_sim_time: true
+    update_rate: 500
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+    base_controller:
+      type: diff_drive_controller/DiffDriveController
+
+arm_controller:
+  ros__parameters:
+    joints:
+      - arm_base_yaw_joint
+      - arm_shoulder_pitch_joint
+      - arm_elbow_pitch_joint
+      - arm_wrist_pitch_joint
+      - gripper_roll_joint
+      - gripper_open_joint
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+    allow_nonzero_velocity_at_trajectory_end: false
+    constraints:
+      goal_time: 1.0
+      stopped_velocity_tolerance: 0.08
+
+base_controller:
+  ros__parameters:
+    left_wheel_names: [front_left_wheel_joint, rear_left_wheel_joint]
+    right_wheel_names: [front_right_wheel_joint, rear_right_wheel_joint]
+    wheel_separation: 0.180
+    wheel_radius: 0.040
+    base_frame_id: base_drive_link
+    odom_frame_id: odom
+    enable_odom_tf: true
+    use_stamped_vel: false
+    cmd_vel_timeout: 0.5
+    publish_rate: 30.0
+    linear.x.has_velocity_limits: true
+    linear.x.max_velocity: 0.15
+    linear.x.min_velocity: -0.15
+    linear.x.has_acceleration_limits: true
+    linear.x.max_acceleration: 0.4
+    linear.x.min_acceleration: -0.4
+    angular.z.has_velocity_limits: true
+    angular.z.max_velocity: 0.6
+    angular.z.min_velocity: -0.6
+    angular.z.has_acceleration_limits: true
+    angular.z.max_acceleration: 1.5
+    angular.z.min_acceleration: -1.5
